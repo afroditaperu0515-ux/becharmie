@@ -45,7 +45,7 @@ header{position:sticky;top:0;z-index:20;background:#fff;transition:box-shadow .2
 header.sc{box-shadow:0 1px 0 var(--line)}
 .bar{display:flex;align-items:center;height:62px}
 .brand{font-weight:300;font-size:25px;letter-spacing:5px;text-transform:uppercase;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:2px}
-.brand img{height:46px;width:auto;display:block}
+.brand svg{width:15px;height:15px;fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
 nav{display:none;gap:44px;margin-left:56px;align-items:center}
 nav a{color:var(--ink);text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase}
 nav a:hover{color:var(--mute)}
@@ -59,11 +59,11 @@ nav a.hot{background:var(--red);color:#fff;padding:4px 13px;border-radius:2px;fo
 .sbar.on{display:block}
 .sbar label{display:flex;align-items:center;gap:10px;height:52px}
 .sbar input{flex:1;border:0;outline:0;font:inherit;font-size:15px;min-width:0;background:none}
-@media(max-width:420px){.brand img{height:40px}.ib{width:40px}}
-@media(min-width:1000px){nav{display:flex}.bar{height:74px}.acts{gap:8px}.brand img{height:56px}}
+@media(max-width:420px){.brand{font-size:21px;letter-spacing:4px}.ib{width:40px}}
+@media(min-width:1000px){nav{display:flex}.bar{height:74px}.acts{gap:8px}}
 </style>
 <header id="hdr"><div class="wrap bar">
-<a class="brand" href="#top" aria-label="Charmie, inicio"><img src="logo.jpg" alt="Charmie" width="520" height="245"></a>
+<a class="brand" href="#top">Charmie<svg viewBox="0 0 24 24"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></svg></a>
 <nav><a class="hot" href="#catalogo" data-quick="new">Novedades</a><a href="#catalogo">Aretes</a><a href="#como">Cómo comprar</a></nav>
 <div class="acts">
 <button class="ib" id="btnSearch" aria-label="Buscar" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.5-5.5"/></svg></button>
@@ -234,7 +234,13 @@ const P=[
 {id:21,n:"Aretes luna bohemio oscuro",c:"Sol y luna",p:15,img:"p21.jpg",st:99},
 {id:22,n:"Aretes corazón diamante",c:"Corazones",p:15,img:"p22.jpg",st:99},
 {id:23,n:"Aretes luna bohemio claro",c:"Sol y luna",p:15,img:"p23.jpg",st:99},
-{id:24,n:"Aretes lunas plateadas",c:"Sol y luna",p:15,img:"p24.jpg",st:99}
+{id:24,n:"Aretes lunas plateadas",c:"Sol y luna",p:15,img:"p24.jpg",st:99},
+{id:25,n:"Aretes flores rosadas",c:"Flores",p:15,img:"p25.jpg",st:99},
+{id:26,n:"Aretes listón negro",c:"Variados",p:15,img:"p26.jpg",st:99},
+{id:27,n:"Aretes lunas doradas",c:"Sol y luna",p:15,img:"p27.jpg",st:99},
+{id:28,n:"Aretes flores hadas",c:"Flores",p:15,img:"p28.jpg",st:99},
+{id:29,n:"Aretes luna roja",c:"Sol y luna",p:15,img:"p29.jpg",st:99},
+{id:30,n:"Aretes alas doradas",c:"Variados",p:15,img:"p30.jpg",st:99}
 ];
 const money=v=>"S/ "+v.toFixed(2);
 const $=id=>document.getElementById(id);
