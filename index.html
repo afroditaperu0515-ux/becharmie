@@ -64,7 +64,7 @@ nav a.hot{background:var(--red);color:#fff;padding:4px 13px;border-radius:2px;fo
 </style>
 <header id="hdr"><div class="wrap bar">
 <a class="brand" href="#top">Charmie<svg viewBox="0 0 24 24"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></svg></a>
-<nav><a class="hot" href="#catalogo" data-quick="new">Novedades</a><a href="#catalogo" data-grp="Aretes Chic">Aretes Chic</a><a href="#catalogo" data-grp="Aretes Fan">Aretes Fan</a><a href="#como">Cómo comprar</a></nav>
+<nav><a class="hot" href="#catalogo" data-quick="new">Novedades</a><a href="#catalogo" data-grp="Aretes Chic">Aretes Chic</a><a href="#catalogo" data-grp="Aretes Funny">Aretes Funny</a><a href="#como">Cómo comprar</a></nav>
 <div class="acts">
 <button class="ib" id="btnSearch" aria-label="Buscar" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.5-5.5"/></svg></button>
 <button class="ib" id="btnAcc" aria-label="Mi cuenta"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1z"/></svg></button>
@@ -249,13 +249,13 @@ const $=id=>document.getElementById(id);
 const art=o=>`<img src="${o.img}" alt="${o.n}" loading="lazy" decoding="async">`;
 const HEART='<svg class="ico" viewBox="0 0 24 24"><path d="M12 20.5S4 15.5 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6-8 11-8 11z"/></svg>';
 
-let S={cart:{},fav:[],price:"all",cat:"all",sort:"new",q:"",onlyFav:false,grp:"all",guest:{}};const CHIC="Colección S/ 15",grp=p=>p.c==CHIC?"Aretes Chic":"Aretes Fan",inG=p=>S.grp=="all"||grp(p)==S.grp,nrm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");P.forEach(p=>p.c=CHIC);let LIM=40;
+let S={cart:{},fav:[],price:"all",cat:"all",sort:"new",q:"",onlyFav:false,grp:"all",guest:{}};const CHIC="Colección S/ 15",grp=p=>p.c==CHIC?"Aretes Chic":"Aretes Funny",inG=p=>S.grp=="all"||grp(p)==S.grp,nrm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");P.forEach(p=>p.c=CHIC);let LIM=40;
 let cats=["all",...new Set(P.map(p=>p.c))];
 function opts(){
- $("grpOpts").innerHTML=[["all","Todos"],["Aretes Chic","Aretes Chic"],["Aretes Fan","Aretes Fan"]].map(([v,t])=>`<button class="opt" data-grp="${v}" aria-pressed="${S.grp==v}">${t}</button>`).join("");
+ $("grpOpts").innerHTML=[["all","Todos"],["Aretes Chic","Aretes Chic"],["Aretes Funny","Aretes Funny"]].map(([v,t])=>`<button class="opt" data-grp="${v}" aria-pressed="${S.grp==v}">${t}</button>`).join("");
  const G=P.filter(inG);
  $("priceOpts").innerHTML=[["all","Todos los precios"],...[...new Set(G.map(p=>p.p))].sort((a,b)=>a-b).map(v=>[v,money(v)])].map(([v,t])=>`<button class="opt" data-price="${v}" aria-pressed="${String(S.price)==String(v)}">${t}</button>`).join("");
- const cs=[...new Set(G.map(p=>p.c))].filter(c=>c!=CHIC);$("catBox").hidden=!cs.length;
+ const cs=[...new Set(G.map(p=>p.c))].filter(c=>c!=CHIC).sort((a,b)=>(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99));$("catBox").hidden=!cs.length;
  $("catOpts").innerHTML=["all",...cs].map(c=>`<button class="opt" data-cat="${c}" aria-pressed="${S.cat==c}">${c=="all"?"Todas":c}</button>`).join("");
  const t=S.grp=="all"?"Aretes":S.grp;$("ttl").textContent=t;$("crumb").innerHTML="Inicio<i>/</i>Aretes"+(S.grp=="all"?"":"<i>/</i>"+S.grp);
  $("btnFav").setAttribute("aria-pressed",S.onlyFav)}
@@ -343,9 +343,10 @@ document.addEventListener("submit",e=>{e.preventDefault();
  else if(e.target.id=="fLogin")$("lErr").textContent="El inicio de sesión se activará pronto."});
 
 /* Catálogo en vivo desde Supabase; si falla, quedan los productos de arriba. */
+const MAPC={Frutas:"Plantas y frutas",Plantitas:"Plantas y frutas",Flores:"Plantas y frutas",Bebidas:"Comida",Animados:"Personajes"},ORD=["Plantas y frutas","Comida","Animales","Gatitos","Sanrio","Personajes","Objetos"];
 const SB="https://scqlbhgglskpjdjiwgdb.supabase.co",SK="sb_publishable_f3Ld-BrwlfayNML0fSdSNA_yCtpJ7Nq";
 async function load(){try{const r=await fetch(SB+"/rest/v1/productos?select=id,nombre,categoria,precio,imagen,stock&activo=eq.true&order=orden.asc",{headers:{apikey:SK,Authorization:"Bearer "+SK}});if(!r.ok)return;const d=await r.json();if(!d.length)return;
- P=d.map(x=>({id:x.id,n:x.nombre,c:x.categoria,p:+x.precio,img:x.imagen,st:x.stock>0?99:0}));cats=["all",...new Set(P.map(p=>p.c))];opts();grid();cart()}catch(e){}}
+ P=d.map(x=>({id:x.id,n:x.nombre,c:MAPC[x.categoria]||x.categoria,p:+x.precio,img:x.imagen,st:x.stock>0?99:0}));cats=["all",...new Set(P.map(p=>p.c))];opts();grid();cart()}catch(e){}}
 function start(d){if(d&&d.cart)S=Object.assign(S,d);opts();grid();cart();$("sort").value=S.sort;$("q").value=S.q;if(S.q)$("sbar").classList.add("on");load()}
 const hot=window.claude&&window.claude.hot;
 if(hot){hot.snapshot(()=>S);hot.ready?hot.ready(start):start(hot.data||{})}else start({});
