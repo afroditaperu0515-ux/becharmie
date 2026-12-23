@@ -101,6 +101,15 @@ summary::after{content:"+";font-weight:300;font-size:20px}details[open] summary:
 @media(min-width:1240px){.grid{grid-template-columns:repeat(4,1fr)}}
 .pic{position:relative;aspect-ratio:262/335;background:var(--tile);display:grid;place-items:center;overflow:hidden}
 .pic>img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.gal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gal::-webkit-scrollbar{display:none}
+.gal>img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.gb{position:absolute;top:calc(50% - 36px);width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;z-index:2;cursor:pointer}
+.gb .ico{width:16px;height:16px}
+.gb.l{left:6px}.gb.r{right:6px}
+.dots{position:absolute;left:0;right:0;bottom:52px;display:flex;gap:6px;justify-content:center;z-index:2;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.dots i.on{background:var(--ink)}
 .card:hover .pic>img{transform:scale(1.03)}
 .tag{position:absolute;top:0;left:0;font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;padding:4px 9px;background:var(--red);color:#fff}
 .tag.out{background:var(--ink)}
@@ -246,7 +255,10 @@ let P=[
 ];
 const money=v=>"S/ "+v.toFixed(2);
 const $=id=>document.getElementById(id);
-const art=o=>`<img src="${o.img}" alt="${o.n}" loading="lazy" decoding="async">`;
+const imgs=o=>String(o.img).split("|");
+const art=o=>`<img src="${imgs(o)[0]}" alt="${o.n}" loading="lazy" decoding="async">`;
+const CH=d=>`<svg class="ico" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const gal=p=>{const a=imgs(p);return a.length<2?art(p):`<div class="gal">${a.map((u,i)=>`<img src="${u}" alt="${p.n}, foto ${i+1}" loading="lazy" decoding="async">`).join("")}</div><button class="gb l" data-gal="-1" aria-label="Foto anterior">${CH("M15 5l-7 7 7 7")}</button><button class="gb r" data-gal="1" aria-label="Foto siguiente">${CH("M9 5l7 7-7 7")}</button><div class="dots">${a.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`};
 const HEART='<svg class="ico" viewBox="0 0 24 24"><path d="M12 20.5S4 15.5 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6-8 11-8 11z"/></svg>';
 
 let S={cart:{},fav:[],price:"all",cat:"all",sort:"new",q:"",onlyFav:false,grp:"all",guest:{}};const CHIC="Colección S/ 15",grp=p=>p.c==CHIC?"Aretes Chic":"Aretes Funny",inG=p=>S.grp=="all"||grp(p)==S.grp,nrm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");P.forEach(p=>p.c=CHIC);let LIM=40;
@@ -262,7 +274,7 @@ function opts(){
 function list(){let r=P.filter(p=>inG(p)&&(S.price=="all"||p.p==S.price)&&(S.cat=="all"||p.c==S.cat)&&(!S.onlyFav||S.fav.includes(p.id))&&(!S.q||nrm(p.n+" "+p.c+" "+grp(p)).includes(nrm(S.q))));
  if(S.sort=="asc")r.sort((a,b)=>a.p-b.p);else if(S.sort=="desc")r.sort((a,b)=>b.p-a.p);else r.sort((a,b)=>(b.nw||0)-(a.nw||0)||a.id-b.id);return r}
 function grid(){const r=list();$("count").textContent=r.length+(r.length==1?" producto":" productos");
- $("more").hidden=r.length<=LIM;$("grid").innerHTML=r.length?r.slice(0,LIM).map(p=>`<article class="card"><div class="pic">${art(p)}
+ $("more").hidden=r.length<=LIM;$("grid").innerHTML=r.length?r.slice(0,LIM).map(p=>`<article class="card"><div class="pic">${gal(p)}
  ${p.st==0?'<span class="tag out">Agotado</span>':p.nw?'<span class="tag">Nuevo</span>':""}
  <button class="add" data-add="${p.id}" ${p.st==0?"disabled":""}>${p.st==0?"Sin stock":"Agregar al carrito"}</button></div>
  <div class="info"><div class="nm"><b>${p.n}</b><button class="fav" data-fav="${p.id}" aria-pressed="${S.fav.includes(p.id)}" aria-label="Guardar ${p.n} en favoritos">${HEART}</button></div>
@@ -312,6 +324,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t
  if(d.grp){S.grp=d.grp;S.cat="all";S.price="all";LIM=40;opts();grid()}
  else if(d.price!==undefined){S.price=d.price;LIM=40;opts();grid()}
  else if(d.cat){S.cat=d.cat;LIM=40;opts();grid()}
+ else if(d.gal){const g=t.parentNode.querySelector(".gal");g.scrollBy({left:+d.gal*g.clientWidth,behavior:"smooth"})}
  else if(t.id=="more"){LIM+=40;grid()}
  else if(d.fav){const id=+d.fav,i=S.fav.indexOf(id);i<0?S.fav.push(id):S.fav.splice(i,1);S.onlyFav?grid():t.setAttribute("aria-pressed",i<0)}
  else if(d.add){if(add(+d.add,1))toast("Agregado al carrito")}
@@ -331,6 +344,7 @@ $("modal").addEventListener("click",e=>{if(e.target.id=="modal")modal(false)});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){openCart(false);modal(false)}});
 addEventListener("scroll",()=>{$("up").classList.toggle("on",scrollY>500);$("hdr").classList.toggle("sc",scrollY>30)},{passive:true});
 $("q").addEventListener("input",e=>{S.q=e.target.value;grid()});
+document.addEventListener("scroll",e=>{const g=e.target;if(g.classList&&g.classList.contains("gal")){const i=Math.round(g.scrollLeft/g.clientWidth);g.parentNode.querySelectorAll(".dots i").forEach((d,k)=>d.classList.toggle("on",k==i))}},true);
 $("sort").addEventListener("change",e=>{S.sort=e.target.value;grid()});
 document.addEventListener("input",e=>{const m={gName:"name",gTel:"tel",gMail:"mail",gDist:"dist",gAddr:"addr",gShip:"ship"}[e.target.id];if(m)S.guest[m]=e.target.value});
 document.addEventListener("submit",e=>{e.preventDefault();
