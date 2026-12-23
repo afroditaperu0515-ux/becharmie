@@ -64,7 +64,7 @@ nav a.hot{background:var(--red);color:#fff;padding:4px 13px;border-radius:2px;fo
 </style>
 <header id="hdr"><div class="wrap bar">
 <a class="brand" href="#top">Charmie<svg viewBox="0 0 24 24"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></svg></a>
-<nav><a class="hot" href="#catalogo" data-quick="new">Novedades</a><a href="#catalogo">Aretes</a><a href="#como">Cómo comprar</a></nav>
+<nav><a class="hot" href="#catalogo" data-quick="new">Novedades</a><a href="#catalogo" data-grp="Aretes Chic">Aretes Chic</a><a href="#catalogo" data-grp="Aretes Fan">Aretes Fan</a><a href="#como">Cómo comprar</a></nav>
 <div class="acts">
 <button class="ib" id="btnSearch" aria-label="Buscar" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.5-5.5"/></svg></button>
 <button class="ib" id="btnAcc" aria-label="Mi cuenta"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1z"/></svg></button>
@@ -119,15 +119,16 @@ summary::after{content:"+";font-weight:300;font-size:20px}details[open] summary:
 @media(min-width:1000px){.info{padding:14px 6px 0 20px}.nm b{font-size:12.5px;letter-spacing:1.8px}.add{height:42px;font-size:14px}}
 </style>
 <main class="wrap" id="top">
-<div class="crumb">Inicio<i>/</i>Aretes</div>
+<div class="crumb" id="crumb">Inicio<i>/</i>Aretes</div>
 <section id="catalogo">
-<div class="top"><div><h1>Aretes</h1><span class="demo">Sitio en construcción: aún no se procesan pedidos</span></div>
+<div class="top"><div><h1 id="ttl">Aretes</h1><span class="demo">Sitio en construcción: aún no se procesan pedidos</span></div>
 <label class="sort">Ordenar por <select id="sort"><option value="new">Lo nuevo</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div>
 <div class="shop">
 <div><button class="ftog" id="ftog" aria-expanded="false" aria-controls="filters"><span>Filtrar por</span><span aria-hidden="true">+</span></button>
 <aside class="filters" id="filters" aria-label="Filtros"><h2>Filtrar por:</h2>
+<details open><summary>Aretes</summary><div class="opts" id="grpOpts"></div></details>
 <details open><summary>Precio</summary><div class="opts" id="priceOpts"></div></details>
-<details open><summary>Categoría</summary><div class="opts" id="catOpts"></div></details>
+<details open id="catBox"><summary>Categoría</summary><div class="opts" id="catOpts"></div></details>
 <div class="count" id="count"></div></aside></div>
 <div><div class="grid" id="grid"></div><div class="morew"><button class="btn ghost" id="more" hidden>Ver más aretes</button></div></div>
 </div></section>
@@ -248,13 +249,17 @@ const $=id=>document.getElementById(id);
 const art=o=>`<img src="${o.img}" alt="${o.n}" loading="lazy" decoding="async">`;
 const HEART='<svg class="ico" viewBox="0 0 24 24"><path d="M12 20.5S4 15.5 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6-8 11-8 11z"/></svg>';
 
-let S={cart:{},fav:[],price:"all",cat:"all",sort:"new",q:"",onlyFav:false,guest:{}};let LIM=40;
+let S={cart:{},fav:[],price:"all",cat:"all",sort:"new",q:"",onlyFav:false,grp:"all",guest:{}};const CHIC="Colección S/ 15",grp=p=>p.c==CHIC?"Aretes Chic":"Aretes Fan",inG=p=>S.grp=="all"||grp(p)==S.grp,nrm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");P.forEach(p=>p.c=CHIC);let LIM=40;
 let cats=["all",...new Set(P.map(p=>p.c))];
 function opts(){
- $("priceOpts").innerHTML=[["all","Todos los precios"],...[...new Set(P.map(p=>p.p))].sort((a,b)=>a-b).map(v=>[v,money(v)])].map(([v,t])=>`<button class="opt" data-price="${v}" aria-pressed="${String(S.price)==String(v)}">${t}</button>`).join("");
- $("catOpts").innerHTML=cats.map(c=>`<button class="opt" data-cat="${c}" aria-pressed="${S.cat==c}">${c=="all"?"Todas":c}</button>`).join("");
+ $("grpOpts").innerHTML=[["all","Todos"],["Aretes Chic","Aretes Chic"],["Aretes Fan","Aretes Fan"]].map(([v,t])=>`<button class="opt" data-grp="${v}" aria-pressed="${S.grp==v}">${t}</button>`).join("");
+ const G=P.filter(inG);
+ $("priceOpts").innerHTML=[["all","Todos los precios"],...[...new Set(G.map(p=>p.p))].sort((a,b)=>a-b).map(v=>[v,money(v)])].map(([v,t])=>`<button class="opt" data-price="${v}" aria-pressed="${String(S.price)==String(v)}">${t}</button>`).join("");
+ const cs=[...new Set(G.map(p=>p.c))].filter(c=>c!=CHIC);$("catBox").hidden=!cs.length;
+ $("catOpts").innerHTML=["all",...cs].map(c=>`<button class="opt" data-cat="${c}" aria-pressed="${S.cat==c}">${c=="all"?"Todas":c}</button>`).join("");
+ const t=S.grp=="all"?"Aretes":S.grp;$("ttl").textContent=t;$("crumb").innerHTML="Inicio<i>/</i>Aretes"+(S.grp=="all"?"":"<i>/</i>"+S.grp);
  $("btnFav").setAttribute("aria-pressed",S.onlyFav)}
-function list(){let r=P.filter(p=>(S.price=="all"||p.p==S.price)&&(S.cat=="all"||p.c==S.cat)&&(!S.onlyFav||S.fav.includes(p.id))&&(!S.q||p.n.toLowerCase().includes(S.q.toLowerCase())));
+function list(){let r=P.filter(p=>inG(p)&&(S.price=="all"||p.p==S.price)&&(S.cat=="all"||p.c==S.cat)&&(!S.onlyFav||S.fav.includes(p.id))&&(!S.q||nrm(p.n+" "+p.c+" "+grp(p)).includes(nrm(S.q))));
  if(S.sort=="asc")r.sort((a,b)=>a.p-b.p);else if(S.sort=="desc")r.sort((a,b)=>b.p-a.p);else r.sort((a,b)=>(b.nw||0)-(a.nw||0)||a.id-b.id);return r}
 function grid(){const r=list();$("count").textContent=r.length+(r.length==1?" producto":" productos");
  $("more").hidden=r.length<=LIM;$("grid").innerHTML=r.length?r.slice(0,LIM).map(p=>`<article class="card"><div class="pic">${art(p)}
@@ -304,7 +309,8 @@ function done(){const g=S.guest,n="CH-"+String(Date.now()).slice(-5);
  <button class="btn" data-close style="width:100%;margin-top:14px">Seguir comprando</button>`;S.cart={};cart()}
 
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
- if(d.price!==undefined){S.price=d.price;LIM=40;opts();grid()}
+ if(d.grp){S.grp=d.grp;S.cat="all";S.price="all";LIM=40;opts();grid()}
+ else if(d.price!==undefined){S.price=d.price;LIM=40;opts();grid()}
  else if(d.cat){S.cat=d.cat;LIM=40;opts();grid()}
  else if(t.id=="more"){LIM+=40;grid()}
  else if(d.fav){const id=+d.fav,i=S.fav.indexOf(id);i<0?S.fav.push(id):S.fav.splice(i,1);S.onlyFav?grid():t.setAttribute("aria-pressed",i<0)}
